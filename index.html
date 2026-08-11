@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D-Day TOPIK II Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f1f6;
+    --card:#ffffff; --border:#e8e6ef; --border-strong:#d9d6e3;
+    --text:#1c1b22; --text-2:#6c6a76; --text-muted:#a3a1ac;
+    --accent:#6c5ce7; --accent-2:#9b7bf0; --accent-bg:#f0edfe; --accent-text:#5b46d6;
+    --success:#22a06b; --success-bg:#e4f7ee; --success-text:#0f6b45;
+    --danger:#e0455f; --danger-bg:#fdecef; --danger-text:#c22a48;
+    --radius:20px; --radius-sm:13px;
+    --shadow:0 1px 2px rgba(20,10,50,.03), 0 10px 26px rgba(20,10,50,.06);
+    --font:'Noto Sans Thai','Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; color:var(--text); font-family:var(--font);
+    background:var(--bg);
+    display:flex; justify-content:center; padding:28px 14px 60px;
+    min-height:100vh;
+  }
+  .app{width:100%; max-width:520px;}
+
+  .brand{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;}
+  .brand-l{display:flex; align-items:center; gap:10px;}
+  .brand .logo{width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:15px;}
+  .brand .title{font-size:15px; font-weight:700;}
+  .brand .sub{font-size:11.5px; color:var(--text-muted);}
+  .sync-dot{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted);}
+  .sync-dot .d{width:7px; height:7px; border-radius:50%; background:var(--text-muted);}
+  .sync-dot.on .d{background:var(--success);}
+  .sync-dot.off .d{background:var(--danger);}
+
+  .layout{display:block;}
+  .col-left{display:block;}
+  .col-right{display:block;}
+
+  .top-tabs{display:flex; gap:6px; background:var(--card); padding:5px; border-radius:16px; box-shadow:var(--shadow); margin-bottom:18px;}
+  .top-tabs button{
+    flex:1; padding:11px 8px; border-radius:12px; border:none; background:transparent;
+    color:var(--text-2); font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .top-tabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;}
+  .tab-view{display:none;}
+  .tab-view.active{display:block;}
+
+  .score-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .score-head h2{font-size:16px; font-weight:700; margin:0;}
+  .add-score-btn{padding:10px 16px; border-radius:12px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700; font-size:13px; cursor:pointer; font-family:inherit;}
+
+  .score-list{display:flex; flex-direction:column; gap:10px;}
+  .score-empty{background:var(--card); border-radius:var(--radius); padding:30px 20px; text-align:center; color:var(--text-muted); font-size:13px; box-shadow:var(--shadow);}
+  .score-card{background:var(--card); border-radius:var(--radius-sm); padding:16px 18px; box-shadow:var(--shadow);}
+  .score-card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .score-date{font-size:13px; font-weight:700; color:var(--text);}
+  .score-total{display:flex; align-items:baseline; gap:4px;}
+  .score-total .num{font-size:22px; font-weight:800; color:var(--accent-text);}
+  .score-total .max{font-size:12px; color:var(--text-muted);}
+  .level-badge{font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; margin-left:8px;}
+  .level-badge.pass{background:var(--success-bg); color:var(--success-text);}
+  .level-badge.fail{background:var(--danger-bg); color:var(--danger-text);}
+  .score-bars{display:flex; gap:10px; margin-bottom:10px;}
+  .score-bar-item{flex:1;}
+  .score-bar-label{font-size:10.5px; color:var(--text-muted); margin-bottom:4px; display:flex; justify-content:space-between;}
+  .score-bar-track{height:6px; background:var(--bg); border-radius:4px; overflow:hidden;}
+  .score-bar-fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+  .score-note{font-size:12.5px; color:var(--text-2); background:var(--bg); border-radius:10px; padding:9px 11px; margin-top:2px; line-height:1.6;}
+  .score-del{position:absolute; margin-top:-40px; float:right;}
+  .score-card-actions{display:flex; justify-content:flex-end; margin-top:8px;}
+  .score-card-actions button{background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer; padding:4px 8px;}
+  .score-card-actions button:hover{color:var(--danger-text);}
+
+  .exam-form-row{display:flex; gap:10px; margin-bottom:12px;}
+  .exam-form-row .fld{flex:1;}
+  .exam-form-row label{font-size:11.5px; color:var(--text-2); font-weight:600; margin-bottom:6px; display:block;}
+  .exam-form-row input{width:100%; padding:11px 12px; border-radius:12px; border:1.5px solid var(--border); background:var(--bg); font-size:14px; font-family:inherit;}
+  .exam-form-row input:focus{outline:none; border-color:var(--accent);}
+
+  .dday-hero{
+    position:relative; overflow:hidden; border-radius:24px; padding:30px 26px;
+    background:linear-gradient(135deg,#6c5ce7 0%, #a25cf0 60%, #5c8cf0 100%);
+    color:#fff; text-align:center; margin-bottom:18px; box-shadow:var(--shadow);
+  }
+  .dday-eyebrow{font-size:12.5px; font-weight:600; letter-spacing:.06em; opacity:.9; margin:0;}
+  .dday-num{font-size:64px; font-weight:800; margin:4px 0 0; line-height:1; letter-spacing:-.02em;}
+  .dday-date{font-size:13px; margin-top:8px; opacity:.9;}
+  .dday-hype{display:inline-block; margin-top:12px; background:rgba(255,255,255,.2); padding:6px 15px; border-radius:20px; font-size:12.5px; font-weight:600;}
+
+  .stats-row{display:flex; gap:8px; margin-bottom:18px;}
+  .stat{flex:1; background:var(--card); border-radius:var(--radius-sm); padding:12px 14px; box-shadow:var(--shadow);}
+  .stat .n{font-size:19px; font-weight:800; color:var(--accent-text);}
+  .stat .l{font-size:10.5px; color:var(--text-muted); margin-top:2px;}
+
+  .cal-card{background:var(--card); border-radius:var(--radius); padding:18px 16px 20px; box-shadow:var(--shadow); margin-bottom:18px;}
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; padding:0 4px;}
+  .cal-head .month{font-size:16px; font-weight:700;}
+  .cal-nav{display:flex; gap:6px;}
+  .cal-nav button{width:30px; height:30px; border-radius:9px; border:none; background:var(--bg); cursor:pointer; font-size:15px; color:var(--text-2);}
+  .cal-nav button:hover{background:var(--accent-bg); color:var(--accent-text);}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
+  .cal-dow{text-align:center; font-size:10.5px; color:var(--text-muted); font-weight:600; padding-bottom:8px;}
+  .cal-day{
+    aspect-ratio:1; border-radius:12px; border:none; background:transparent;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; position:relative; transition:.12s; gap:2px; padding-top:2px;
+  }
+  .cal-day:not(.empty):hover{background:var(--bg);}
+  .cal-day.empty{visibility:hidden; cursor:default;}
+  .cal-day .dnum{font-size:13.5px; font-weight:500;}
+  .cal-day.today .dnum{color:var(--accent-text); font-weight:800;}
+  .cal-day.exam{background:linear-gradient(135deg,var(--accent),var(--accent-2));}
+  .cal-day.exam .dnum{color:#fff; font-weight:800;}
+  .cal-day.selected{background:var(--text); }
+  .cal-day.selected .dnum{color:#fff;}
+  .cal-day .emojis{font-size:10px; line-height:1; display:flex; gap:1px;}
+  .cal-day .checkmark{font-size:9px; color:var(--success); font-weight:800;}
+  .cal-day.exam .checkmark, .cal-day.selected .checkmark{color:#fff;}
+
+  .hint-row{display:flex; align-items:center; gap:6px; justify-content:center; margin-top:14px; font-size:11.5px; color:var(--text-muted);}
+
+  /* category chips */
+  .cat-row{display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:2px;}
+  .cat-row::-webkit-scrollbar{display:none;}
+  .cat-chip{
+    flex-shrink:0; display:flex; align-items:center; gap:5px; padding:7px 12px;
+    border-radius:20px; border:1.5px solid var(--border); background:var(--bg);
+    font-size:12.5px; cursor:pointer; white-space:nowrap; color:var(--text-2); font-family:inherit;
+  }
+  .cat-chip.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
+  .cat-chip.add-cat{color:var(--accent-text); border-style:dashed;}
+
+  /* Bottom sheet */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(20,15,35,.45); backdrop-filter:blur(2px);
+    display:flex; align-items:flex-end; justify-content:center; z-index:50;
+    opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  .sheet-backdrop.open{opacity:1; pointer-events:auto;}
+  .sheet{
+    width:100%; max-width:520px; background:var(--card); border-radius:24px 24px 0 0;
+    padding:10px 22px 26px; max-height:82vh; overflow-y:auto;
+    transform:translateY(100%); transition:transform .25s cubic-bezier(.32,.72,0,1);
+    box-shadow:0 -10px 40px rgba(0,0,0,.15);
+  }
+  .sheet-backdrop.open .sheet{transform:translateY(0);}
+  .sheet-handle{width:36px; height:4px; background:var(--border-strong); border-radius:3px; margin:0 auto 16px;}
+  .sheet-head{display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px;}
+  .sheet-head h3{font-size:18px; font-weight:800; margin:0;}
+  .sheet-head .dtag{font-size:12px; color:var(--text-muted); margin-top:3px;}
+  .sheet-close{width:30px; height:30px; border-radius:50%; border:none; background:var(--bg); color:var(--text-2); font-size:15px; cursor:pointer; flex-shrink:0;}
+
+  /* Exam modal - always a floating overlay, on mobile AND desktop */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(20,15,35,.45); backdrop-filter:blur(2px);
+    display:flex; align-items:flex-end; justify-content:center; z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  .modal-backdrop.open{opacity:1; pointer-events:auto;}
+  .modal-sheet{
+    width:100%; max-width:520px; background:var(--card); border-radius:24px 24px 0 0;
+    padding:10px 22px 26px; max-height:86vh; overflow-y:auto;
+    transform:translateY(100%); transition:transform .25s cubic-bezier(.32,.72,0,1);
+    box-shadow:0 -10px 40px rgba(0,0,0,.15);
+  }
+  .modal-backdrop.open .modal-sheet{transform:translateY(0);}
+  @media (min-width: 860px){
+    .modal-backdrop.open{align-items:center;}
+    .modal-sheet{border-radius:20px; transform:translateY(12px); max-width:460px;}
+    .modal-backdrop.open .modal-sheet{transform:translateY(0);}
+  }
+
+  .task-add{display:flex; gap:8px; margin-bottom:12px;}
+  .task-add input{flex:1; padding:12px 14px; border-radius:13px; border:1.5px solid var(--border); background:var(--bg); font-size:14px; font-family:inherit;}
+  .task-add input:focus{outline:none; border-color:var(--accent);}
+  .task-add button{width:44px; border-radius:13px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700; font-size:18px; cursor:pointer; flex-shrink:0;}
+
+  .task-list{display:flex; flex-direction:column; gap:7px; margin-bottom:20px;}
+  .task-empty{font-size:13px; color:var(--text-muted); text-align:center; padding:14px 0;}
+  .task-item{display:flex; align-items:center; gap:10px; background:var(--bg); border-radius:13px; padding:10px 12px;}
+  .task-item .chk{width:20px; height:20px; border-radius:7px; border:1.5px solid var(--border-strong); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; background:#fff;}
+  .task-item .chk.done{background:var(--success); border-color:var(--success);}
+  .task-item .emoji{font-size:15px; flex-shrink:0;}
+  .task-item .txt{flex:1; font-size:13.5px;}
+  .task-item.done .txt{text-decoration:line-through; color:var(--text-muted);}
+  .task-item .del{color:var(--text-muted); cursor:pointer; font-size:15px; padding:2px 6px;}
+  .task-item .del:hover{color:var(--danger);}
+
+  .note-label{font-size:12px; font-weight:600; color:var(--text-2); margin-bottom:8px; display:flex; align-items:center; gap:6px;}
+  textarea.note{
+    width:100%; min-height:100px; border-radius:13px; border:1.5px solid var(--border); background:var(--bg);
+    padding:12px 14px; font-size:13.5px; font-family:inherit; resize:vertical; color:var(--text);
+  }
+  textarea.note:focus{outline:none; border-color:var(--accent);}
+  .save-hint{font-size:11px; color:var(--text-muted); margin-top:6px; text-align:right;}
+
+  /* Lock screen */
+  .lock-wrap{min-height:100vh; width:100%; display:flex; align-items:center; justify-content:center;}
+  .lock-card{background:var(--card); border-radius:24px; padding:36px 30px; box-shadow:var(--shadow); width:100%; max-width:340px; text-align:center;}
+  .lock-card .logo{width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:22px; margin:0 auto 16px;}
+  .lock-card h2{font-size:17px; font-weight:700; margin:0 0 6px;}
+  .lock-card p{font-size:12.5px; color:var(--text-muted); margin:0 0 20px; line-height:1.6;}
+  .lock-card input{width:100%; padding:13px 16px; border-radius:13px; border:1.5px solid var(--border-strong); font-size:15px; font-family:inherit; text-align:center; margin-bottom:12px;}
+  .lock-card input:focus{outline:none; border-color:var(--accent);}
+  .lock-card button{width:100%; padding:13px; border-radius:13px; border:none; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700; font-size:14px; cursor:pointer;}
+  .lock-err{color:var(--danger-text); font-size:12px; margin-top:10px; min-height:14px;}
+
+  /* ---- Responsive: tablet / desktop ---- */
+  @media (min-width: 860px){
+    .app{max-width:980px;}
+    .layout{display:grid; grid-template-columns:300px 1fr; gap:22px; align-items:start;}
+    .col-left{position:sticky; top:28px;}
+    .cal-card{margin-bottom:0;}
+    .cal-grid{gap:6px;}
+    .cal-day{border-radius:14px;}
+    .cal-day .dnum{font-size:14.5px;}
+
+    .sheet-backdrop{
+      position:static; background:none; backdrop-filter:none;
+      display:block; opacity:1; pointer-events:auto; z-index:auto;
+    }
+    .sheet{
+      transform:none; max-height:none; width:100%; max-width:none;
+      border-radius:20px; box-shadow:var(--shadow); margin-top:18px; padding:22px 24px 26px;
+    }
+    .sheet-handle{display:none;}
+    .sheet-close{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock-wrap">
+  <div class="lock-card">
+    <div class="logo">🔥</div>
+    <h2>TOPIK II Planner</h2>
+    <p>ใส่รหัสของคุณเพื่อซิงก์แผนอ่านหนังสือข้ามทุกเครื่อง</p>
+    <input type="text" id="passInput" placeholder="รหัส" autocomplete="off">
+    <button id="passBtn">เข้าสู่แผนของฉัน</button>
+    <div class="lock-err" id="passErr"></div>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none;">
+
+  <div class="brand">
+    <div class="brand-l">
+      <div class="logo">🔥</div>
+      <div>
+        <div class="title">TOPIK II Planner</div>
+        <div class="sub">แผนอ่านหนังสือสู่วันสอบ</div>
+      </div>
+    </div>
+    <div class="sync-dot" id="syncDot"><div class="d"></div><span id="syncLabel">กำลังเชื่อมต่อ...</span></div>
+  </div>
+
+  <div class="top-tabs" id="topTabs">
+    <button data-tab="calendar" class="active">📅 ปฏิทิน</button>
+    <button data-tab="score">📊 คะแนนสอบ</button>
+  </div>
+
+  <div class="tab-view active" id="tabview-calendar">
+  <div class="layout">
+    <div class="col-left">
+      <div class="dday-hero">
+        <p class="dday-eyebrow">นับถอยหลังสู่สนามสอบ</p>
+        <p class="dday-num" id="ddayNum">D-96</p>
+        <p class="dday-date">📅 สอบ TOPIK II — 15 พฤศจิกายน 2569</p>
+        <div class="dday-hype" id="ddayHype">ลุยเลยยย! 💪</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><div class="n" id="statDone">0</div><div class="l">ทำเสร็จ</div></div>
+        <div class="stat"><div class="n" id="statPending">0</div><div class="l">ค้าง</div></div>
+        <div class="stat"><div class="n" id="statDaysWithPlan">0</div><div class="l">วันที่วางแผน</div></div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="cal-card">
+        <div class="cal-head">
+          <div class="month" id="calMonth"></div>
+          <div class="cal-nav">
+            <button id="todayBtn" style="width:auto; padding:0 12px; font-size:12.5px; font-weight:600;">วันนี้</button>
+            <button id="prevMonth">‹</button>
+            <button id="nextMonth">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="hint-row">แตะวันที่เพื่อเพิ่มแผน · อิโมจิ = หมวดงาน · ✓ = ทำครบแล้ว</div>
+      </div>
+
+      <div class="sheet-backdrop" id="sheetBackdrop">
+        <div class="sheet" id="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div>
+              <h3 id="panelDate">เลือกวันที่</h3>
+              <div class="dtag" id="panelTag"></div>
+            </div>
+            <button class="sheet-close" id="sheetClose">✕</button>
+          </div>
+
+          <div class="cat-row" id="catRow"></div>
+
+          <div class="task-add">
+            <input type="text" id="taskInput" placeholder="เช่น ท่องศัพท์ 50 คำ...">
+            <button id="taskAddBtn">+</button>
+          </div>
+          <div class="task-list" id="taskList"></div>
+
+          <div class="note-label">📝 โน้ตของวันนี้</div>
+          <textarea class="note" id="noteBox" placeholder="จดสิ่งที่เรียนรู้ จุดที่ยังอ่อน หรือสิ่งที่ต้องทบทวนพรุ่งนี้..."></textarea>
+          <div class="save-hint" id="saveHint">บันทึกอัตโนมัติ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="tab-view" id="tabview-score">
+    <div class="score-head">
+      <h2>ผลสอบทดลอง</h2>
+      <button class="add-score-btn" id="addScoreBtn">+ บันทึกผลสอบ</button>
+    </div>
+    <div class="score-list" id="scoreList"></div>
+  </div>
+
+</div>
+
+<div class="modal-backdrop" id="examBackdrop">
+  <div class="modal-sheet" id="examSheet">
+    <div class="sheet-handle" id="examHandle"></div>
+    <div class="sheet-head">
+      <div>
+        <h3>บันทึกผลสอบทดลอง</h3>
+        <div class="dtag">ฟัง + อ่าน + เขียน อย่างละ 100 คะแนน เต็ม 300</div>
+      </div>
+      <button class="sheet-close" id="examClose" style="display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <div class="exam-form-row">
+      <div class="fld">
+        <label>วันที่สอบ</label>
+        <input type="date" id="examDate">
+      </div>
+    </div>
+    <div class="exam-form-row">
+      <div class="fld">
+        <label>🎧 ฟัง (0-100)</label>
+        <input type="number" id="examListen" min="0" max="100" placeholder="0">
+      </div>
+      <div class="fld">
+        <label>📖 อ่าน (0-100)</label>
+        <input type="number" id="examRead" min="0" max="100" placeholder="0">
+      </div>
+      <div class="fld">
+        <label>✍️ เขียน (0-100)</label>
+        <input type="number" id="examWrite" min="0" max="100" placeholder="0">
+      </div>
+    </div>
+
+    <div class="note-label">📝 โน้ต</div>
+    <textarea class="note" id="examNote" placeholder="จุดที่พลาด สิ่งที่ต้องปรับปรุงรอบหน้า..."></textarea>
+
+    <div class="task-add" style="margin-top:16px;">
+      <button class="submit-btn" id="examSaveBtn" style="width:100%;">บันทึกผลสอบ</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA3h11A_PazzQ6gu0jwOu-e4JmlfRHq8Kg",
+  authDomain: "planner-nevi.firebaseapp.com",
+  projectId: "planner-nevi",
+  storageBucket: "planner-nevi.firebasestorage.app",
+  messagingSenderId: "61064014026",
+  appId: "1:61064014026:web:959bdfd7f07f48fc75ac33",
+  measurementId: "G-T1WXRHRG4R"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const EXAM_DATE = new Date('2026-11-15T00:00:00');
+const PASS_KEY = 'topik_planner_passcode';
+let data = {};
+let customCategories = [];
+let examResults = [];
+let docRef = null;
+let suppressNextSnapshot = false;
+
+const DEFAULT_CATEGORIES = [
+  {emoji:'📖', label:'อ่าน'},
+  {emoji:'🔁', label:'ทบทวน'},
+  {emoji:'📝', label:'ทำข้อสอบ'},
+  {emoji:'🎧', label:'ฟัง'},
+  {emoji:'✍️', label:'เขียน'},
+  {emoji:'🗣️', label:'พูด'},
+  {emoji:'🔤', label:'ศัพท์'}
+];
+let selectedCat = DEFAULT_CATEGORIES[0];
+
+function allCategories(){ return [...DEFAULT_CATEGORIES, ...customCategories]; }
+
+function fmtKey(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function todayKey(){ const t=new Date(); return fmtKey(t.getFullYear(), t.getMonth(), t.getDate()); }
+
+function isDesktop(){ return window.matchMedia('(min-width: 860px)').matches; }
+
+// ---- CALENDAR STATE (must be declared before any auto-login call below) ----
+let viewYear, viewMonth, selectedKey;
+const nowInit = new Date();
+viewYear = nowInit.getFullYear(); viewMonth = nowInit.getMonth();
+selectedKey = todayKey();
+const monthNamesTh = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const dowTh = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+// ---- LOCAL BACKUP (localStorage) ----
+let currentCode = null;
+function localKey(code){ return 'topik_planner_local_' + code; }
+function loadLocal(code){
+  try{
+    const raw = localStorage.getItem(localKey(code));
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function saveLocal(code){
+  try{
+    localStorage.setItem(localKey(code), JSON.stringify({days:data, categories:customCategories, examResults:examResults, savedAt:Date.now()}));
+  }catch(e){ console.error('local save failed', e); }
+}
+
+// กู้คืนแผนของวันที่ 12 ส.ค. ที่หายไปตอน Firestore ยังต่อไม่ติด (ทำครั้งเดียวเท่านั้น)
+const RESTORE_FLAG = 'topik_planner_restored_aug12_v1';
+function restoreLostAugust12(){
+  if(localStorage.getItem(RESTORE_FLAG)) return;
+  localStorage.setItem(RESTORE_FLAG, '1');
+  const key = '2026-08-12';
+  if(!data[key]) data[key] = {tasks:[], note:''};
+  if(!data[key].tasks) data[key].tasks = [];
+  if(data[key].tasks.length === 0 && !data[key].note){
+    data[key].tasks = [
+      {text:'문법 2 / 6-12', done:false, emoji:'📚', label:'เรียน'},
+      {text:'어휘 TOPIK I - 3-4 DAY', done:false, emoji:'🔁', label:'ทบทวน'},
+      {text:'TOPIK II 어휘 20-30', done:false, emoji:'🔤', label:'ศัพท์'}
+    ];
+    data[key].note = 'ทำให้ได้เยอะที่สุด';
+    pushData();
+  }
+}
+
+// ---- LOCK / SYNC SETUP ----
+function setSync(status){
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + status;
+  label.textContent = status==='on' ? 'ซิงก์แล้ว' : status==='off' ? 'บันทึกในเครื่อง (ออฟไลน์)' : 'กำลังเชื่อมต่อ...';
+}
+
+function startSync(code){
+  currentCode = code;
+
+  // โหลดข้อมูลที่เคยบันทึกไว้ในเครื่องก่อน เผื่อเน็ตหลุด/Firestore ยังไม่พร้อม จะได้ไม่ขึ้นว่างเปล่า
+  const cached = loadLocal(code);
+  if(cached){
+    data = cached.days || {};
+    customCategories = cached.categories || [];
+    examResults = cached.examResults || [];
+    renderCalendar();
+    renderSheetIfVisible();
+    updateStats();
+    renderExamList();
+  }
+
+  docRef = db.collection('planners').doc(code);
+  docRef.onSnapshot(snap=>{
+    if(suppressNextSnapshot){ suppressNextSnapshot=false; setSync('on'); return; }
+    if(snap.exists){
+      const d = snap.data();
+      data = d.days || {};
+      customCategories = d.categories || [];
+      examResults = d.examResults || [];
+    } else {
+      data = {}; customCategories = []; examResults = [];
+      docRef.set({days:{}, categories:[], examResults:[]}, {merge:true});
+    }
+    restoreLostAugust12();
+    saveLocal(code);
+    setSync('on');
+    renderCalendar();
+    renderSheetIfVisible();
+    updateStats();
+    renderExamList();
+  }, err=>{
+    console.error(err);
+    setSync('off');
+  });
+}
+
+function pushData(){
+  // เซฟลงเครื่องทันทีเสมอ ไม่ว่าจะออนไลน์หรือไม่
+  if(currentCode) saveLocal(currentCode);
+
+  if(!docRef) return;
+  suppressNextSnapshot = true;
+  docRef.set({days:data, categories:customCategories, examResults:examResults}, {merge:false})
+    .then(()=> setSync('on'))
+    .catch(e=>{ console.error(e); setSync('off'); });
+}
+
+function openApp(code){
+  localStorage.setItem(PASS_KEY, code);
+  document.getElementById('lockScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  setSync('connecting');
+  startSync(code);
+  renderDday();
+  renderCalendar();
+  renderCatRow();
+  renderExamList();
+  if(isDesktop()) openSheet();
+}
+
+document.getElementById('passBtn').addEventListener('click', tryEnter);
+document.getElementById('passInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryEnter(); });
+function tryEnter(){
+  const val = document.getElementById('passInput').value.trim();
+  if(!val){ document.getElementById('passErr').textContent = 'กรุณาใส่รหัส'; return; }
+  document.getElementById('passErr').textContent = '';
+  openApp(val);
+}
+
+const savedPass = localStorage.getItem(PASS_KEY);
+if(savedPass){ openApp(savedPass); }
+
+window.addEventListener('resize', ()=>{
+  renderCalendar();
+  if(isDesktop()) openSheet();
+});
+
+// ---- D-DAY ----
+function renderDday(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const exam = new Date(EXAM_DATE); exam.setHours(0,0,0,0);
+  const diff = Math.ceil((exam - today) / 86400000);
+  const el = document.getElementById('ddayNum');
+  const hype = document.getElementById('ddayHype');
+  if(diff > 0){
+    el.innerHTML = `D-${diff}`;
+    hype.textContent = diff<=7 ? 'โค้งสุดท้ายแล้ว ฮึบ! 🔥' : diff<=30 ? 'ใกล้เข้ามาทุกที ลุยต่อ! 💪' : 'มีเวลาอยู่ ทยอยอ่านทุกวันนะ 🐣';
+  } else if(diff === 0){
+    el.innerHTML = 'D-DAY';
+    hype.textContent = 'วันนี้แหละ! สู้ๆ 🎯';
+  } else {
+    el.innerHTML = `D+${Math.abs(diff)}`;
+    hype.textContent = 'สอบผ่านไปแล้ว เก่งมาก! 🎉';
+  }
+}
+
+// ---- CALENDAR ----
+function renderCalendar(){
+  document.getElementById('calMonth').textContent = `${monthNamesTh[viewMonth]} ${viewYear+543}`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = dowTh.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  const tKey = todayKey();
+  const examKey = fmtKey(EXAM_DATE.getFullYear(), EXAM_DATE.getMonth(), EXAM_DATE.getDate());
+  const sheetVisible = sheetIsVisible();
+
+  for(let i=0;i<firstDow;i++){ grid.innerHTML += `<div class="cal-day empty"></div>`; }
+
+  for(let d=1; d<=daysInMonth; d++){
+    const key = fmtKey(viewYear, viewMonth, d);
+    const dayData = data[key];
+    const isToday = key === tKey;
+    const isExam = key === examKey;
+    const isSelected = key === selectedKey && sheetVisible;
+    const tasks = (dayData && dayData.tasks) || [];
+    const hasNote = dayData && dayData.note && dayData.note.trim().length > 0;
+    const doneAll = tasks.length > 0 && tasks.every(t=>t.done);
+
+    let cls = 'cal-day';
+    if(isToday) cls += ' today';
+    if(isExam) cls += ' exam';
+    if(isSelected) cls += ' selected';
+
+    const uniqueEmojis = [...new Set(tasks.map(t=>t.emoji).filter(Boolean))].slice(0,3);
+    let marker = '';
+    if(uniqueEmojis.length){
+      marker = `<span class="emojis">${uniqueEmojis.join('')}</span>`;
+    } else if(hasNote){
+      marker = `<span class="emojis">📝</span>`;
+    }
+    if(doneAll) marker += `<span class="checkmark">✓</span>`;
+
+    grid.innerHTML += `<div class="${cls}" data-key="${key}"><div class="dnum">${d}</div>${marker}</div>`;
+  }
+
+  grid.querySelectorAll('.cal-day:not(.empty)').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      selectedKey = el.dataset.key;
+      openSheet();
+      renderCalendar();
+    });
+  });
+}
+
+document.getElementById('prevMonth').addEventListener('click', ()=>{
+  viewMonth--; if(viewMonth<0){viewMonth=11; viewYear--;}
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', ()=>{
+  viewMonth++; if(viewMonth>11){viewMonth=0; viewYear++;}
+  renderCalendar();
+});
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  const t = new Date();
+  viewYear = t.getFullYear(); viewMonth = t.getMonth();
+  selectedKey = todayKey();
+  openSheet();
+  renderCalendar();
+});
+
+// ---- BOTTOM SHEET / SIDE PANEL ----
+function ensureDay(key){
+  if(!data[key]) data[key] = {tasks:[], note:''};
+  if(!data[key].tasks) data[key].tasks = [];
+  return data[key];
+}
+
+function sheetIsVisible(){
+  return isDesktop() || document.getElementById('sheetBackdrop').classList.contains('open');
+}
+
+function openSheet(){
+  document.getElementById('sheetBackdrop').classList.add('open');
+  renderSheet();
+}
+function closeSheet(){
+  if(isDesktop()) return;
+  document.getElementById('sheetBackdrop').classList.remove('open');
+  renderCalendar();
+}
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+document.getElementById('sheetBackdrop').addEventListener('click', e=>{
+  if(e.target.id === 'sheetBackdrop') closeSheet();
+});
+function renderSheetIfVisible(){
+  if(sheetIsVisible()) renderSheet();
+}
+
+// ---- CATEGORY CHIPS ----
+function renderCatRow(){
+  const row = document.getElementById('catRow');
+  row.innerHTML = allCategories().map(c=>
+    `<button type="button" class="cat-chip ${c===selectedCat || (c.emoji===selectedCat.emoji && c.label===selectedCat.label) ? 'active':''}" data-emoji="${c.emoji}" data-label="${c.label}">${c.emoji} ${c.label}</button>`
+  ).join('') + `<button type="button" class="cat-chip add-cat" id="addCatBtn">+ หมวดใหม่</button>`;
+
+  row.querySelectorAll('.cat-chip:not(.add-cat)').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      selectedCat = {emoji:btn.dataset.emoji, label:btn.dataset.label};
+      renderCatRow();
+    });
+  });
+  document.getElementById('addCatBtn').addEventListener('click', addCustomCategory);
+}
+
+function addCustomCategory(){
+  const emoji = window.prompt('ใส่อิโมจิสำหรับหมวดใหม่ (เช่น 🎯, 💬, 📚)');
+  if(!emoji) return;
+  const label = window.prompt('ตั้งชื่อหมวด (เช่น ไวยากรณ์)');
+  if(!label) return;
+  const newCat = {emoji: emoji.trim(), label: label.trim()};
+  customCategories.push(newCat);
+  selectedCat = newCat;
+  pushData();
+  renderCatRow();
+}
+
+function renderSheet(){
+  const [y,m,d] = selectedKey.split('-').map(Number);
+  const dateObj = new Date(y, m-1, d);
+  const weekday = dowTh[dateObj.getDay()];
+  document.getElementById('panelDate').textContent = `${d} ${monthNamesTh[m-1]} ${y+543}`;
+
+  const tKey = todayKey();
+  const examKey = fmtKey(EXAM_DATE.getFullYear(), EXAM_DATE.getMonth(), EXAM_DATE.getDate());
+  let tag = `วัน${weekday}`;
+  if(selectedKey === tKey) tag += ' · วันนี้';
+  if(selectedKey === examKey) tag += ' · 🎯 วันสอบ!';
+  document.getElementById('panelTag').textContent = tag;
+
+  renderCatRow();
+
+  const dayData = data[selectedKey] || {tasks:[], note:''};
+  const list = document.getElementById('taskList');
+  if(!dayData.tasks || dayData.tasks.length === 0){
+    list.innerHTML = `<div class="task-empty">ยังไม่มีแผนสำหรับวันนี้ ลองเพิ่มดูสิ 👇</div>`;
+  } else {
+    list.innerHTML = dayData.tasks.map((t,i)=>`
+      <div class="task-item ${t.done?'done':''}">
+        <div class="chk ${t.done?'done':''}" data-i="${i}">${t.done?'✓':''}</div>
+        <div class="emoji">${t.emoji||'📌'}</div>
+        <div class="txt">${t.text}</div>
+        <div class="del" data-i="${i}">✕</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('noteBox').value = dayData.note || '';
+
+  list.querySelectorAll('.chk').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const i = +el.dataset.i;
+      const day = ensureDay(selectedKey);
+      day.tasks[i].done = !day.tasks[i].done;
+      pushData();
+      renderSheet();
+      updateStats();
+    });
+  });
+  list.querySelectorAll('.del').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const i = +el.dataset.i;
+      const day = ensureDay(selectedKey);
+      day.tasks.splice(i,1);
+      pushData();
+      renderSheet();
+      updateStats();
+    });
+  });
+}
+
+document.getElementById('taskAddBtn').addEventListener('click', addTask);
+document.getElementById('taskInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addTask(); });
+function addTask(){
+  const input = document.getElementById('taskInput');
+  const val = input.value.trim();
+  if(!val) return;
+  const day = ensureDay(selectedKey);
+  day.tasks.push({text:val, done:false, emoji:selectedCat.emoji, label:selectedCat.label});
+  pushData();
+  input.value = '';
+  renderSheet();
+  renderCalendar();
+  updateStats();
+}
+
+let noteTimer;
+document.getElementById('noteBox').addEventListener('input', e=>{
+  const day = ensureDay(selectedKey);
+  day.note = e.target.value;
+  document.getElementById('saveHint').textContent = 'กำลังบันทึก...';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(()=>{
+    pushData();
+    document.getElementById('saveHint').textContent = 'บันทึกแล้ว ✓';
+    renderCalendar();
+  }, 500);
+});
+
+function updateStats(){
+  let done=0, pending=0, daysWithPlan=0;
+  Object.values(data).forEach(day=>{
+    const tasks = day.tasks || [];
+    if(tasks.length>0 || (day.note && day.note.trim())) daysWithPlan++;
+    tasks.forEach(t=> t.done ? done++ : pending++);
+  });
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statDaysWithPlan').textContent = daysWithPlan;
+}
+
+// ---- TOP TABS ----
+document.getElementById('topTabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#topTabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('tabview-' + btn.dataset.tab).classList.add('active');
+});
+
+// ---- MOCK EXAM SCORES ----
+function levelFromTotal(total){
+  if(total >= 230) return 6;
+  if(total >= 190) return 5;
+  if(total >= 150) return 4;
+  if(total >= 120) return 3;
+  return null;
+}
+
+function openExamModal(){
+  document.getElementById('examDate').value = todayKey();
+  document.getElementById('examListen').value = '';
+  document.getElementById('examRead').value = '';
+  document.getElementById('examWrite').value = '';
+  document.getElementById('examNote').value = '';
+  document.getElementById('examBackdrop').classList.add('open');
+}
+function closeExamModal(){
+  document.getElementById('examBackdrop').classList.remove('open');
+}
+document.getElementById('addScoreBtn').addEventListener('click', openExamModal);
+document.getElementById('examClose').addEventListener('click', closeExamModal);
+document.getElementById('examBackdrop').addEventListener('click', e=>{
+  if(e.target.id === 'examBackdrop') closeExamModal();
+});
+
+document.getElementById('examSaveBtn').addEventListener('click', ()=>{
+  const dateVal = document.getElementById('examDate').value || todayKey();
+  const listen = Math.max(0, Math.min(100, Number(document.getElementById('examListen').value) || 0));
+  const read = Math.max(0, Math.min(100, Number(document.getElementById('examRead').value) || 0));
+  const write = Math.max(0, Math.min(100, Number(document.getElementById('examWrite').value) || 0));
+  const note = document.getElementById('examNote').value.trim();
+  const total = listen + read + write;
+
+  examResults.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    date: dateVal,
+    listen, read, write, total,
+    note,
+    createdAt: Date.now()
+  });
+  examResults.sort((a,b)=> b.date.localeCompare(a.date));
+  pushData();
+  closeExamModal();
+  renderExamList();
+});
+
+function deleteExamResult(id){
+  examResults = examResults.filter(r=>r.id !== id);
+  pushData();
+  renderExamList();
+}
+
+function renderExamList(){
+  const list = document.getElementById('scoreList');
+  if(!list) return;
+  if(!examResults || examResults.length === 0){
+    list.innerHTML = `<div class="score-empty">ยังไม่มีบันทึกผลสอบทดลอง<br>กด "+ บันทึกผลสอบ" เพื่อเริ่มเก็บสถิติ 📊</div>`;
+    return;
+  }
+  list.innerHTML = examResults.map(r=>{
+    const [y,m,d] = r.date.split('-').map(Number);
+    const dateLabel = `${d} ${monthNamesTh[m-1]} ${y+543}`;
+    const level = levelFromTotal(r.total);
+    const levelHtml = level
+      ? `<span class="level-badge pass">TOPIK ${level}</span>`
+      : `<span class="level-badge fail">ยังไม่ผ่าน</span>`;
+    return `
+      <div class="score-card">
+        <div class="score-card-top">
+          <div class="score-date">${dateLabel}</div>
+          <div class="score-total">
+            <span class="num">${r.total}</span><span class="max">/300</span>
+            ${levelHtml}
+          </div>
+        </div>
+        <div class="score-bars">
+          <div class="score-bar-item">
+            <div class="score-bar-label"><span>🎧 ฟัง</span><span>${r.listen}</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${r.listen}%"></div></div>
+          </div>
+          <div class="score-bar-item">
+            <div class="score-bar-label"><span>📖 อ่าน</span><span>${r.read}</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${r.read}%"></div></div>
+          </div>
+          <div class="score-bar-item">
+            <div class="score-bar-label"><span>✍️ เขียน</span><span>${r.write}</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${r.write}%"></div></div>
+          </div>
+        </div>
+        ${r.note ? `<div class="score-note">📝 ${r.note}</div>` : ''}
+        <div class="score-card-actions">
+          <button data-id="${r.id}" class="score-del-btn">ลบ</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('.score-del-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> deleteExamResult(btn.dataset.id));
+  });
+}
+</script>
+</body>
+</html>
